@@ -621,6 +621,12 @@ body>details.ac,section>details.ac{background:var(--surface);border:1px solid va
 .jl .ac>summary::after{grid-column:4;grid-row:1}
 @media (max-width:900px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.two,.levs{grid-template-columns:1fr}}
 @media (max-width:560px){.tiles.t3{grid-template-columns:1fr 1fr 1fr}.tiles.t3 .v{font-size:22px}.steps4{grid-template-columns:repeat(2,minmax(0,1fr))}.fr{grid-template-columns:minmax(0,1fr) 48px 44px}.fr .fb{grid-column:1/-1;grid-row:2}.fig{height:240px}.jl .ac>summary{grid-template-columns:auto minmax(0,1fr) 14px}.jl .jd{grid-column:1}.jl .jt,.jl .jr{grid-column:1/3}}
+#topbar{flex-wrap:wrap;align-items:flex-start}
+#topbar .goals2{flex:1 1 100%;margin-top:8px;align-items:start}
+#topbar .goal2{padding:10px 12px}
+#topbar .goal2 .gv{font-size:20px}
+#v-creatives .actions:has([data-brief]),#v-creatives #cbIdea,#v-creatives [id^="brief-"]{display:none}
+.ft.roi td.ev{min-width:220px;max-width:360px;white-space:normal}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 </head>
@@ -1052,7 +1058,7 @@ const nz=v=>v==null||!isFinite(v);
 function dlt(x,y,up=true,pk){if(nz(x)||nz(y)||!pk)return'<span class="d z">нет сравнения</span>';if(!y)return x?'<span class="d up">раньше было 0</span>':'<span class="d z">как раньше</span>';const p=Math.round((x-y)/y*100);if(!p)return'<span class="d z">как раньше</span>';return `<span class="d ${(p>0)===up?'up':'dn'}">${p>0?'+':''}${p}% к прошлым ${pk} дн.</span>`;}
 const acc=(t,body,open)=>`<details class="ac"${open?' open':''}><summary>${t}</summary><div class="acb">${body}</div></details>`;
 function hypMini(x){const f=forecast(x);
- return acc(`<span class="hm"><b>${esc(x.title)}</b>${pillS(x.status)}</span>`,
+ return acc(`<span class="hm"><b>${esc(x.title)}</b>${['proposed','discuss'].includes(x.status)?'<span class="pill">Предложено</span>':pillS(x.status)}</span>`,
   `${x.why?`<p>${esc(x.why)}</p>`:''}${x.steps?`<p><b>Что сделать:</b> ${esc(x.steps)}</p>`:''}${f?`<p class="gain">${esc(f.t)}</p>`:''}
   <dl class="kv">${x.metric?`<dt>Метрика</dt><dd>${esc(x.metric)}</dd>`:''}${x.threshold?`<dt>Успех если</dt><dd>${esc(x.threshold)}</dd>`:''}${x.budget?`<dt>Бюджет</dt><dd>${esc(x.budget)}</dd>`:''}${x.stop_rule&&x.stop_rule!=='—'?`<dt>Стоп если</dt><dd>${esc(x.stop_rule)}</dd>`:''}${x.period?`<dt>Период</dt><dd>${esc(x.period)}</dd>`:''}<dt>Сила (ICE)</dt><dd>${ice(x)}</dd></dl>
   ${x.result?`<p><b>Результат:</b> ${esc(x.result)}</p>`:''}${x.learning?`<p><b>Вывод:</b> ${esc(x.learning)}</p>`:''}${x.agent_reply?`<p class="ag"><b>Агент:</b> ${esc(x.agent_reply)}</p>`:''}`);}
@@ -1124,12 +1130,13 @@ document.addEventListener('click',e=>{const h=e.target.closest('[data-cd]');if(h
 const FST=[['regs','Пришли (регистрация)'],['survey','Прошли анкету'],['approved','Одобрены'],['buy','Нажали «Купить»'],['car','Добавили машину'],['method','Выбрали способ оплаты'],['pay_start','Начали оплату'],['paid','Оплатили']];
 function vFunnel(){const el=$('v-funnel');const k=periodKeys();const D=allDays();if(!k.length){el.innerHTML='<div class="empty">Нет данных за период.</div>';return;}
  const a=agg(k);const top=Math.max(1,a.regs);let worst=-1,wr=2;
- FST.forEach(([f],i)=>{if(i&&a[FST[i-1][0]]>=10){const r=a[f]/a[FST[i-1][0]];if(r<wr){wr=r;worst=i;}}});
+ const FROM={survey:'regs',approved:'survey',buy:'approved',car:'approved',method:'buy',pay_start:'method',paid:'pay_start'};
+ FST.forEach(([f],i)=>{const pf=FROM[f];if(i&&a[pf]>=10){const r=a[f]/a[pf];if(r<wr){wr=r;worst=i;}}});
  const rows=[...k].reverse();
  const heat=(v,base)=>{if(!base)return'';const p=v/base;return `style="background:color-mix(in srgb,var(--accent) ${Math.round(Math.min(1,p)*55)}%,transparent)"`;};
  const f=S.funnel;
- el.innerHTML=`<div class="p"><h3>Воронка за период · из ${fmt(a.regs)} пришедших</h3><div class="fn">${FST.map(([fk,l],i)=>{const v=a[fk]||0;const prev=i?a[FST[i-1][0]]||0:v;return `<div class="fr ${i===worst?'leak':''}"><span class="fl">${l}</span><span class="fb"><i style="width:${Math.max(1.5,v/top*100)}%"></i></span><span class="fv">${fmt(v)}</span><span class="fp">${i?pct(v,prev):'100%'}</span></div>`;}).join('')}</div>
- <p class="dim sm">Справа — какая доля дошла с прошлого шага. ${worst>0?`Красным — где теряем больше всего: «${FST[worst][1]}».`:''}</p></div>
+ el.innerHTML=`<div class="p"><h3>Воронка за период · из ${fmt(a.regs)} пришедших</h3><div class="fn">${FST.map(([fk,l],i)=>{const v=a[fk]||0;const prev=i?a[FROM[fk]]||0:v;return `<div class="fr ${i===worst?'leak':''}"><span class="fl">${l}</span><span class="fb"><i style="width:${Math.max(1.5,v/top*100)}%"></i></span><span class="fv">${fmt(v)}</span><span class="fp">${i?pct(v,prev):'100%'}</span></div>`;}).join('')}</div>
+ <p class="dim sm">Справа — какая доля дошла с прошлого шага. Машину добавляют и без «Купить», поэтому её считаем от одобренных, а выбор оплаты — от нажавших «Купить». ${worst>0?`Красным — где теряем больше всего: «${FST[worst][1]}».`:''}</p></div>
  <div class="p"><h3>Доходимость по дням</h3><p class="dim sm">Сколько людей прошли каждый шаг в этот день. Чем темнее клетка — тем большая доля от пришедших дошла.</p>
  <div class="scroll"><table class="ft"><thead><tr><th>День</th>${FST.map(([,l])=>`<th class="n">${l.replace(/ \(.*\)/,'')}</th>`).join('')}<th class="n">Реклама</th></tr></thead><tbody>${rows.map(d=>{const r=D[d].app||{},m=D[d].meta||{};const base=r.regs||0;
   return `<tr class="${m.spend>0?'':'off'}"><td>${shortD(d)}</td>${FST.map(([fk],i)=>`<td class="n" ${i?heat(r[fk]||0,base):''}>${fmt(r[fk]||0)}${i&&base?`<em>${Math.round((r[fk]||0)/base*100)}%</em>`:''}</td>`).join('')}<td class="n">${m.spend?usd(m.spend):'—'}</td></tr>`;}).join('')}</tbody></table></div></div>
