@@ -1138,7 +1138,7 @@ function drawDaily(fig,k){const J=journalByDay();const W=fig.clientWidth;if(!W)r
    if(bw>=(r.u?30:16))s+=`<text x="${x+bw/2}" y="${base-h-3}" class="vl" text-anchor="middle">${r.u}${r.u?Math.round(v):v}</text>`;});});
  const ey=rows.length*(RH+HD)+4;if(!mob)s+=`<text x="0" y="${ey+13}" class="rl">Что меняли</text>`;
  k.forEach((d,i)=>{const nj=(J[d]||[]).length;if(nj)s+=`<circle cx="${LW+i*bw+bw/2}" cy="${ey+9}" r="${mob?5:7}" class="evc"/>${bw>=16?`<text x="${LW+i*bw+bw/2}" y="${ey+13}" class="evt" text-anchor="middle">${nj}</text>`:''}`;});
- if(!mob)s+=`<text x="${W}" y="${H-5}" class="ax" text-anchor="end">за период</text>`;const step=Math.ceil(n/(mob?5:14));k.forEach((d,i)=>{if(i%step===0||i===n-1)s+=`<text x="${LW+i*bw+bw/2}" y="${H-5}" class="ax" text-anchor="middle">${shortD(d)}</text>`;});
+ if(!mob)s+=`<text x="${W}" y="${H-5}" class="ax" text-anchor="end">за период</text>`;const step=Math.ceil(n/(mob?5:14));k.forEach((d,i)=>{const last=i===n-1;if((i%step===0&&!(n-1-i<step/2&&!last&&n>1))||last){const an=i===0?'start':last?'end':'middle';const x=i===0?LW+1:last?LW+iw-1:LW+i*bw+bw/2;s+=`<text x="${x}" y="${H-5}" class="ax" text-anchor="${an}">${shortD(d)}</text>`;}});
  k.forEach((d,i)=>{s+=`<rect x="${LW+i*bw}" y="0" width="${bw}" height="${H}" class="hit${chartDay===d?' on':''}" data-cd="${d}"/>`;});
  fig.innerHTML=s+'</svg>';}
 function dayRead(d){const D=allDays(),r=D[d];if(!r||!$('dread'))return;chartDay=d;document.querySelectorAll('#dchart .hit').forEach(h=>h.classList.toggle('on',h.dataset.cd===d));
