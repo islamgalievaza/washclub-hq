@@ -452,8 +452,8 @@ header .mode .chip[aria-pressed="true"]{background:#5FD4CE;color:#06201F;border-
   <section id="v-access" hidden>
     <div class="eyebrow">Кто видит центр роста</div>
     <h1>Доступ</h1>
-    <p class="lede">Попасть сюда можно только по приглашению: вводите почту — человеку приходит письмо, он нажимает «Принять приглашение» и входит. Потом он заходит сам по своей почте. Удалили из списка — доступ закрыт сразу.</p>
-    <div class="acc-form"><input id="accEmail" class="sel" type="email" placeholder="Почта человека"><select id="accRole" class="sel"><option value="viewer">Только смотреть</option><option value="editor">Смотреть и менять задачи, решения</option><option value="admin">Админ (может приглашать)</option></select><button class="btn primary" id="accInvite">Пригласить</button></div>
+    <p class="lede">Ты владелец и входишь всегда. Остальные попадают сюда только по приглашению, и приглашать можешь только ты: вводишь почту — человеку приходит письмо, он нажимает «Принять приглашение» и входит. Потом он заходит сам по своей почте. Удалили из списка — доступ закрыт сразу.</p>
+    <div class="acc-form"><input id="accEmail" class="sel" type="email" placeholder="Почта человека"><select id="accRole" class="sel"><option value="viewer">Только смотреть</option><option value="editor">Смотреть и менять задачи, решения</option></select><button class="btn primary" id="accInvite">Пригласить</button></div>
     <div class="status" id="accNote" hidden></div>
     <h2>Список</h2>
     <div class="tbl"><table><thead><tr><th>Почта</th><th>Права</th><th>Принял</th><th>Был</th><th></th></tr></thead><tbody id="accList"><tr><td colspan="5" class="dim">Загрузка…</td></tr></tbody></table></div>
@@ -823,7 +823,7 @@ function rolesSimpleHTML(){const open=S.tasks.filter(openT);if(!open.length)retu
   return `<div class="sv-role"><div class="h"><span>${l}</span><span class="${p0?'dn':'ice'}">${p0?p0+' срочно · ':''}${L.length} ${plural(L.length,'задача','задачи','задач')}</span></div><ul>${L.slice(0,2).map(x=>`<li>${esc(x.title)}</li>`).join('')}</ul></div>`;}).join('')}</div><button class="sv-more" data-goto="tasks" style="margin-top:8px">Все задачи по ролям →</button>`;}
 
 function renderAll(){renderTopbar();vSimple();vToday();vTasks();vDaily();vFunnel();vAds();vCreatives();vSupport();vLevers();vHyp();vJournal();vKnowledge();vMarket();vB2b();vLink();vSources();
- const w=waiting().length;$('nWait').hidden=!w;$('nWait').textContent=w;const p0=S.tasks.filter(x=>x.priority==='P0'&&x.status!=='done').length;$('nP0').hidden=!p0;$('nP0').textContent=p0;$('stamp').textContent=(S.today?.updated?('обновлено '+S.today.updated):'')+' · v1.0';}
+ const w=waiting().length;$('nWait').hidden=!w;$('nWait').textContent=w;const p0=S.tasks.filter(x=>x.priority==='P0'&&x.status!=='done').length;$('nP0').hidden=!p0;$('nP0').textContent=p0;$('stamp').textContent=(S.today?.updated?('обновлено '+S.today.updated):'')+' · v1.1';}
 route();renderAll();
 addEventListener('hashchange',()=>renderAll());
 
@@ -869,9 +869,9 @@ async function start(){
  try{await loadData();}catch(e){$('loadNote').hidden=false;$('loadNote').textContent='Данные не загрузились: '+(e.message||e);}
  if(me.role==='admin')loadMembers();
  setInterval(()=>{if(!document.hidden)loadData().catch(()=>{});},120000);}
-const ROLE_RU={admin:'Админ',editor:'Меняет',viewer:'Смотрит'};
+const ROLE_RU={admin:'Владелец',editor:'Меняет',viewer:'Смотрит'};
 async function loadMembers(){const {data,error}=await SB.rpc('wc_members');const tb=$('accList');if(error){tb.innerHTML=`<tr><td colspan="5">${esc(error.message)}</td></tr>`;return;}
- tb.innerHTML=data.map(m=>`<tr><td>${esc(m.email)}</td><td>${ROLE_RU[m.role]||m.role}</td><td>${m.accepted?'<span class="pill good">да</span>':'<span class="pill warn">ждём</span>'}</td><td class="dim">${m.last_seen?fmtDate(m.last_seen):'—'}</td><td>${m.email===ME.email?'':`<button class="btn sm" data-resend="${esc(m.email)}" data-role="${m.role}">Письмо ещё раз</button> <button class="btn sm danger" data-rm="${esc(m.email)}">Убрать</button>`}</td></tr>`).join('');}
+ tb.innerHTML=data.map(m=>`<tr><td>${esc(m.email)}</td><td>${ROLE_RU[m.role]||m.role}</td><td>${m.accepted?'<span class="pill good">да</span>':'<span class="pill warn">ждём</span>'}</td><td class="dim">${m.last_seen?fmtDate(m.last_seen):'—'}</td><td>${m.role==='admin'?'<span class="pill acc">владелец</span>':`<button class="btn sm" data-resend="${esc(m.email)}" data-role="${m.role}">Письмо ещё раз</button> <button class="btn sm danger" data-rm="${esc(m.email)}">Убрать</button>`}</td></tr>`).join('');}
 async function invite(email,role){const n=$('accNote');n.hidden=false;n.style.color='';n.textContent='Отправляю приглашение…';
  const {data:{session}}=await SB.auth.getSession();
  const r=await fetch('https://pfdiblftrpeqjabuppcw.supabase.co/functions/v1/wc-invite',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+session.access_token,apikey:'sb_publishable_lVpKSm437oxNIjU3UJPuIw_xwq7m0qp'},body:JSON.stringify({email,role})});
