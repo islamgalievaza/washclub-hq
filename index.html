@@ -397,6 +397,41 @@ header .mode .chip[aria-pressed="true"]{background:#5FD4CE;color:#06201F;border-
 #gate form[hidden]{display:none!important}
 .acc-form{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;margin-top:12px}
 @media (max-width:640px){.acc-form{grid-template-columns:1fr}}
+
+/* ===== v2.0: 4 экрана, доска ===== */
+header .mode{display:none}
+#nav{display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px}
+#nav .askl{margin-left:auto;background:#5FD4CE;color:#06201F;border-radius:999px;padding:5px 14px;border-bottom:0;font-weight:600}
+#nav .askl[aria-current="page"]{background:#fff;color:#06201F}
+#subnav[hidden]{display:none}
+.bsum{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin:16px 0 8px}
+.bs{font:inherit;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:12px 14px;border-radius:12px;background:var(--surface);border:1px solid var(--line);border-top:4px solid var(--line);color:var(--fg)}
+.bs b{font-size:26px;line-height:1.1}.bs span{font-size:13px;color:var(--muted)}
+.bs.wait{border-top-color:var(--warn)}.bs.live{border-top-color:var(--accent)}.bs.done{border-top-color:var(--good)}.bs.solo{border-top-color:#8a6fbf}
+.lane{margin-top:30px;scroll-margin-top:90px}
+.lh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin-bottom:10px}.lh h2{margin:0}
+.lh .cnt{font-weight:700;font-size:14px;background:var(--sunk);border-radius:999px;padding:1px 10px}
+.lh .ice{flex-basis:100%}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:10px;align-items:start}
+.bcard{background:var(--surface);border:1px solid var(--line);border-radius:12px;border-left:4px solid var(--line)}
+.lane.wait .bcard{border-left-color:var(--warn)}.lane.live .bcard{border-left-color:var(--accent)}.lane.done .bcard{border-left-color:var(--good)}
+.bcard>summary{list-style:none;cursor:pointer;display:flex;flex-direction:column;gap:6px;padding:12px 14px}
+.bcard>summary::-webkit-details-marker{display:none}
+.bcard>summary b{font-size:15px;line-height:1.3}
+.bcard .fc{font-size:13px;color:var(--good)}
+.bcard .open{font-size:12px;color:var(--accent);font-weight:600}.bcard[open] .open{display:none}
+.bcard[open]{grid-column:1/-1;border-color:var(--accent)}
+.bcard[open]>summary{border-bottom:1px solid var(--line)}
+.bbody{padding:4px 14px 14px}.bbody .hcard{border:0;box-shadow:none;padding:8px 0;margin:0;background:transparent}
+.btasks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:8px}
+.bprog{display:block;height:6px;border-radius:3px;background:var(--sunk);overflow:hidden}.bprog i{display:block;height:100%;background:var(--good)}
+.bgrid.tasks .tcard,.btasks .tcard{margin:0}
+.jmore{margin-top:4px}.jmore>summary{cursor:pointer;color:var(--accent);font-weight:600;padding:8px 0}
+@media (max-width:640px){#nav{gap:4px 12px}#nav .askl{margin-left:0}}
+#accBtn{display:none!important}
+.bcard .close{display:none;font-size:12px;color:var(--accent);font-weight:600}
+.bcard[open]>summary{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.bcard[open]>summary>:not(.meta):not(.close){display:none}.bcard[open] .close{display:inline}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 </head>
@@ -420,21 +455,22 @@ header .mode .chip[aria-pressed="true"]{background:#5FD4CE;color:#06201F;border-
 <header><div class="wrap">
   <div class="bar"><div class="brand">Wash Club <span>·</span> центр роста</div><div class="mode" role="group" aria-label="Режим"><button class="chip" data-mode="simple" id="mSimple">Простой</button><button class="chip" data-mode="expert" id="mExpert">Эксперт</button></div><div class="stamp" id="stamp">загрузка…</div><div class="who"><span id="whoMail"></span><button id="accBtn" hidden>Доступ</button><button id="outBtn">Выйти</button></div></div>
   <nav id="nav" aria-label="Разделы">
-    <a href="#today" data-g="today">Сегодня</a>
-    <a href="#daily" data-g="data">Данные</a>
-    <a href="#tasks" data-g="tasks">Задачи<span class="n" id="nP0" hidden></span></a>
-    <a href="#levers" data-g="grow">Рост и гипотезы<span class="n" id="nWait" hidden></span></a>
-    <a href="#knowledge" data-g="kb">Знания и рынок</a>
-    <a href="#ask" data-g="ask">Спросить</a>
+    <a href="#home" data-g="home">Главная<span class="n" id="nWait" hidden></span></a>
+    <a href="#daily" data-g="data">Цифры</a>
+    <a href="#board" data-g="work">Работа<span class="n" id="nP0" hidden></span></a>
+    <a href="#knowledge" data-g="kb">База</a>
     <a href="#access" data-g="acc" id="navAccess" hidden>Доступ</a>
+    <a href="#ask" data-g="ask" class="askl">Спросить агента</a>
   </nav>
   <nav id="subnav" aria-label="Подразделы"></nav>
 </div></header>
 <main class="wrap">
   <div id="loadNote" class="note" hidden></div>
   <div id="topbar"></div>
+  <section id="v-home" hidden></section>
   <section id="v-simple" hidden></section>
-  <section id="v-today"></section>
+  <section id="v-today" hidden></section>
+  <section id="v-board" hidden></section>
   <section id="v-daily" hidden></section>
   <section id="v-funnel" hidden></section>
   <section id="v-ads" hidden></section>
@@ -483,7 +519,7 @@ const S={today:null,funnel:null,ads:null,sources:null,support:null,link:null,b2b
 let db=null,canWrite=false;
 const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d;}catch(e){return d;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
 const P=store.get('wc_period',{n:14});
-let MODE=store.get('wc_mode','simple');
+let MODE='expert';
 function todayStr(){return new Date(Date.now()+5*3600*1000).toISOString().slice(0,10);}
 const shortD=d=>{const [y,m,dd]=String(d).split('-');return dd+'.'+m;};
 const fmtDate=s=>{if(!s)return'';const d=new Date(s);return isNaN(d)?String(s):d.toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});};
@@ -513,17 +549,17 @@ function periodBar(){const keys=dayKeys();if(!keys.length)return'';const k=perio
 function journalByDay(){const m={};for(const j of S.journal){const d=String(j.at).slice(0,10);(m[d]||=[]).push(j);}return m;}
 
 /* ---------- routing ---------- */
-const GROUPS={today:[],data:[['daily','По дням'],['funnel','Воронка'],['ads','Реклама'],['creatives','Креативы'],['support','Поддержка']],tasks:[],acc:[],grow:[['levers','Точки роста'],['hyp','Гипотезы'],['journal','Запуски']],kb:[['knowledge','Знания'],['market','Рынок'],['b2b','Автомойки'],['link','Связка Meta'],['sources','Источники']],ask:[]};
-const VIEWS=['simple','today','tasks','daily','funnel','ads','creatives','support','levers','hyp','journal','knowledge','market','b2b','link','sources','ask','access'];
-const groupOf=k=>k==='simple'?'today':k==='tasks'?'tasks':k==='today'?'today':k==='ask'?'ask':k==='access'?'acc':Object.keys(GROUPS).find(g=>GROUPS[g].some(([n])=>n===k));
-function route(){let k=(location.hash||'').slice(1);if(MODE==='simple'&&k!=='simple'&&k!=='ask'&&k!=='access'){if(VIEWS.includes(k)&&k){MODE='expert';store.set('wc_mode',MODE);}else k='simple';}
- if(MODE==='expert'&&(k==='simple'||!VIEWS.includes(k)))k='today';
- document.body.classList.toggle('simple',MODE==='simple');$('mSimple').setAttribute('aria-pressed',MODE==='simple');$('mExpert').setAttribute('aria-pressed',MODE==='expert');VIEWS.forEach(v=>{$('v-'+v).hidden=v!==k});const g=groupOf(k);
+const GROUPS={home:[],data:[['daily','По дням'],['funnel','Воронка'],['ads','Реклама'],['creatives','Креативы'],['support','Поддержка']],work:[['board','Доска'],['tasks','Задачи по ролям'],['levers','Точки роста'],['journal','Запуски']],kb:[['knowledge','Знания'],['market','Рынок'],['b2b','Автомойки'],['link','Связка Meta'],['sources','Источники']],ask:[],acc:[]};
+const VIEWS=['home','board','tasks','daily','funnel','ads','creatives','support','levers','journal','knowledge','market','b2b','link','sources','ask','access'];
+const groupOf=k=>k==='home'?'home':k==='ask'?'ask':k==='access'?'acc':Object.keys(GROUPS).find(g=>GROUPS[g].some(([n])=>n===k));
+function curView(){const k=(location.hash||'').slice(1);const al={simple:'home',today:'home',hyp:'board','':'home'};const v=al[k]??k;return VIEWS.includes(v)?v:'home';}
+function route(){const k=curView();
+ VIEWS.forEach(v=>{$('v-'+v).hidden=v!==k});const g=groupOf(k);
  document.querySelectorAll('#nav a').forEach(a=>a.setAttribute('aria-current',a.dataset.g===g?'page':'false'));
- $('subnav').innerHTML=GROUPS[g].map(([n,t])=>`<a href="#${n}" aria-current="${n===k?'page':'false'}">${t}</a>`).join('');
- $('topbar').hidden=!['simple','today','daily','funnel','levers'].includes(k);
- if(k==='simple')$('subnav').innerHTML='';}
-addEventListener('hashchange',route);
+ $('subnav').innerHTML=(GROUPS[g]||[]).map(([n,t])=>`<a href="#${n}" aria-current="${n===k?'page':'false'}">${t}</a>`).join('');
+ $('subnav').hidden=!(GROUPS[g]||[]).length;
+ $('topbar').hidden=!['home','daily','funnel','levers'].includes(k);renderTopbar();}
+addEventListener('hashchange',()=>{route();window.scrollTo(0,0);});
 
 /* ---------- top bar: period + goals ---------- */
 const GOALS=[
@@ -532,7 +568,7 @@ const GOALS=[
  {label:'Цена регистрации',get:a=>a.regs&&a.spend?a.spend/a.regs:null,goal:0.5,dir:'max',fmt:usd,low:a=>a.regs<30,note:'смешанная, с органикой'},
  {label:'«Купить» → оплата',get:a=>a.buy?a.paid/a.buy*100:null,goal:2,dir:'min',fmt:v=>v.toFixed(1)+'%',low:a=>a.buy<30||a.paid<3,note:'главная утечка'}];
 function renderTopbar(){const el=$('topbar');const k=periodKeys(),pk=prevKeys(k);const a=agg(k),b=agg(pk);
- if(MODE==='simple'){el.innerHTML=periodBar();return;}
+ if(curView()==='home'){el.innerHTML=periodBar();return;}
  el.innerHTML=`${periodBar()}
  <div class="goals2">${GOALS.map(g=>{const v=g.get(a),pv=g.get(b);const ok=v==null?null:(g.dir==='max'?v<=g.goal:v>=g.goal);const low=g.low(a);
   const better=(v!=null&&pv!=null)?(g.dir==='max'?v<pv:v>pv):null;const arr=(!low&&v!=null&&pv)?` · <span class="${better?'up':'dn'}">${v>pv?'↑':'↓'} ${Math.abs(Math.round((v-pv)/pv*100))}% к пред. ${pk.length} дн.</span>`:'';
@@ -540,7 +576,7 @@ function renderTopbar(){const el=$('topbar');const k=periodKeys(),pk=prevKeys(k)
 document.addEventListener('click',e=>{const b=e.target.closest('[data-period]');if(b){const v=b.dataset.period;setPeriod({n:isNaN(+v)?v:+v});return;}
  const o=e.target.closest('[data-oneday]');if(o){const k=periodKeys();const d=k[k.length-1]||todayStr();setPeriod({from:d,to:d});return;}
  const m=e.target.closest('[data-mode]');if(m){setMode(m.dataset.mode);return;}
- const g=e.target.closest('[data-goto]');if(g){MODE='expert';store.set('wc_mode',MODE);location.hash='#'+g.dataset.goto;route();renderAll();window.scrollTo(0,0);return;}});
+ const g=e.target.closest('[data-goto]');if(g){location.hash='#'+g.dataset.goto;return;}});
 document.addEventListener('change',e=>{if(e.target.id==='pfrom'||e.target.id==='pto'){const f=$('pfrom').value,t=$('pto').value;if(f&&t)setPeriod({from:f,to:t});}});
 function setMode(m){MODE=m;store.set('wc_mode',m);if(m==='simple')location.hash='#simple';else if(location.hash==='#simple'||!location.hash)location.hash='#today';route();renderAll();window.scrollTo(0,0);}
 
@@ -732,9 +768,9 @@ async function decide(id,verdict,note){const x=S.hyps.find(h=>h.id===id);if(!x)r
  await db.collection('journal').add({at:now,type:'decision',area:x.type==='channel'?'ads':'product',title:({approve:'Одобрил',reject:'Отклонил',discuss:'Спорю'})[verdict]+': '+x.title,text:note||'',hypothesis_id:id});}
 document.addEventListener('click',async e=>{
  const hf=e.target.closest('[data-hf]');if(hf){hypFilter=hf.dataset.hf;store.set('wc_hf',hypFilter);vHyp();return;}
- const op=e.target.closest('[data-open]');if(op){hypFilter='all';location.hash='#hyp';vHyp();setTimeout(()=>$('h-'+op.dataset.open)?.scrollIntoView({block:'center'}),60);return;}
+ const op=e.target.closest('[data-open]');if(op){location.hash='#board';setTimeout(()=>{const d=$('bd-'+op.dataset.open);if(d){d.open=true;d.scrollIntoView({block:'start'});}},80);return;}
  const cp=e.target.closest('[data-copy]');if(cp){const t=$(cp.dataset.copy);try{await navigator.clipboard.writeText(t.textContent);cp.textContent='Скопировано';}catch(_){const r=document.createRange();r.selectNodeContents(t);const g=getSelection();g.removeAllRanges();g.addRange(r);cp.textContent='Выделено — скопируй';}return;}
- const dc=e.target.closest('[data-dec]');if(dc){const id=dc.dataset.id,v=dc.dataset.dec;const ta=$('note-'+id),st=$('st-'+id);
+ const dc=e.target.closest('[data-dec]');if(dc){const id=dc.dataset.id,v=dc.dataset.dec;const sc=dc.closest('.hcard,.row')||document;const ta=sc.querySelector('[id="note-'+id+'"]'),st=sc.querySelector('[id="st-'+id+'"]');
   if(v==='discuss'&&ta&&ta.hidden){ta.hidden=false;ta.focus();return;}
   dc.parentElement.querySelectorAll('button').forEach(b=>b.disabled=true);
   try{await decide(id,v,ta?ta.value.trim():'');}catch(err){if(st){st.hidden=false;st.textContent='Не сохранилось. Попробуй ещё раз.';}dc.parentElement.querySelectorAll('button').forEach(b=>b.disabled=false);}return;}
@@ -752,7 +788,7 @@ async function makeBrief(id,btn){const out=$('brief-'+id);const sample=await get
 /* ---------- simple mode ---------- */
 const plural=(n,one,few,many)=>{n=Math.abs(Math.round(n));const m10=n%10,m100=n%100;return m10===1&&m100!==11?one:m10>=2&&m10<=4&&(m100<12||m100>14)?few:many;};
 const dec=v=>String(v).replace('.',',');
-function vSimple(){const el=$('v-simple');if(!el)return;const k=periodKeys();if(!k.length){el.innerHTML='<div class="empty">За выбранные даты данных нет. Выбери другой период.</div>';return;}
+function vSimple(){const el=$('v-home');if(!el)return;const k=periodKeys();if(!k.length){el.innerHTML='<div class="empty">За выбранные даты данных нет. Выбери другой период.</div>';return;}
  const a=agg(k),pk=prevKeys(k),b=agg(pk);const t=S.today||{};const c=cohort();
  const vs=(x,y,up=true)=>{if(!pk.length||y==null||x==null)return'';if(!y)return x?'<span class="up">раньше было 0</span>':'';const d=Math.round((x-y)/y*100);if(!d)return'как в прошлый период';return `<span class="${(d>0)===up?'up':'dn'}">${d>0?'+':''}${d}% ${pk.length===1?'к предыдущему дню':'к прошлым '+pk.length+' дн.'}</span>`;};
  const perDay=a.n?a.regs/a.n:0;const revUsd=a.rev/RATE;const roas=a.spend?revUsd/a.spend:null;
@@ -771,16 +807,14 @@ function vSimple(){const el=$('v-simple');if(!el)return;const k=periodKeys();if(
  const acts=(t.actions||[]).slice(0,3);const w=waiting();
  el.innerHTML=`<div class="sv-hero ${hero}"><div class="eyebrow">Главное · ${esc(periodLabel())}</div><h1>${esc(stopped?'Реклама не крутится — новых людей почти нет':t.headline||'Сводка')}</h1><p class="lede" style="max-width:80ch">${esc(simpleVerdict(a,b,c,pk.length))}</p></div>
  <div class="sv-tiles">${tiles.map(x=>`<div class="sv-tile ${x.tone}"><span class="q">${esc(x.q)}</span><span class="a">${x.a}</span><span class="s">${x.s}</span><span class="x">${esc(x.x)}</span><button class="sv-more" data-goto="${x.go}">Подробнее →</button></div>`).join('')}</div>
+ ${homeAgent()}
  <h2>Путь клиента</h2><p class="lede" style="font-size:13px">Сколько людей прошли каждый шаг за период. Ниже серым — из 100 пришедших, по последней недельной когорте. Красным — где теряем больше всего.</p>
  <div class="sv-path">${steps.map(([n,v],i)=>`<div class="sv-step ${i===leak?'leak':''}"><div class="t">${esc(n)}</div><div class="n">${fmt(v)}</div><div class="c">${per100?(i?`из 100 пришедших — ${String(per100[i]).replace('.',',')}`:'100 человек'):''}${i===leak?' · тут теряем больше всего':''}</div></div>`).join('')}</div>
  ${showDays?`<h2>По дням</h2><p class="lede" style="font-size:13px">Высота столбика — сколько людей пришло в этот день. Серые — дни без рекламы, зелёный кружок — оплаты. Нажми на день, чтобы посмотреть только его.</p>
  <div class="sv-days">${k.map(d=>{const r=D[d],v=r.app?.regs||0,sp=r.meta?.spend||0,pd=r.app?.paid||0;return `<button class="sv-day ${sp>0?'':'off'}" data-day="${d}" title="${shortD(d)}: пришли ${v}, реклама ${usd(sp)}, оплат ${pd}">${pd?`<span class="p">${pd}</span>`:''}<span class="b" style="height:${Math.max(2,v/mx*100)}%"></span></button>`;}).join('')}</div>
  <div class="sv-axis">${k.map((d,i)=>`<span>${(k.length<=16||i%Math.ceil(k.length/14)===0)?shortD(d):''}</span>`).join('')}</div>`:''}
  ${rolesSimpleHTML()}
- <h2>На что обратить внимание</h2><div class="sv-list">${(t.alerts||[]).slice(0,3).map(x=>`<div class="sv-do"><span class="dot bad"></span><div><b>${esc(x.title)}</b><div style="font-size:13px">${esc(x.text)}</div></div></div>`).join('')}</div>
- <h2>Что сделать</h2><div class="sv-list">${acts.map((x,i)=>`<div class="sv-do"><span class="num-badge">${i+1}</span><div><b>${esc(x.title)}</b><div style="font-size:13px">${esc(x.why)}</div></div></div>`).join('')}
- ${w.length?`<div class="sv-do"><span class="dot warn"></span><div><b>${w.length} ${w.length===1?'идея ждёт':'идей ждут'} твоего решения</b><div style="font-size:13px">${w.slice(0,3).map(x=>esc(x.title)).join(' · ')}</div><button class="sv-more" data-goto="hyp">Открыть и решить →</button></div></div>`:''}</div>
- <p class="ice" style="margin-top:18px">Это простой режим: только главное. Все цифры, разбивки и гипотезы — в режиме «Эксперт» сверху.</p>`;}
+${homeRest()}`;}
 function simpleVerdict(a,b,c,pn){const parts=[];const D=allDays();
  if(a.spend===0&&a.n)parts.push(`За период реклама не тратила деньги — пришло ${fmt(a.regs)} ${plural(a.regs,'человек','человека','человек')}${a.n>1?', это '+fmt(Math.round(a.regs/a.n))+' в день':''}.`);
  else parts.push(`Реклама потратила ${usd0(a.spend)} и привела ${fmt(a.regs)} ${plural(a.regs,'человека','человек','человек')} — по ${usd(a.spend/Math.max(1,a.regs))} за каждого.`);
@@ -822,8 +856,45 @@ function rolesSimpleHTML(){const open=S.tasks.filter(openT);if(!open.length)retu
  return `<h2>Кто что делает</h2><div class="sv-roles">${ROLES.map(([r,l])=>{const L=open.filter(x=>x.role===r).sort((a,b)=>prioRank(a)-prioRank(b));if(!L.length)return'';const p0=L.filter(x=>x.priority==='P0').length;
   return `<div class="sv-role"><div class="h"><span>${l}</span><span class="${p0?'dn':'ice'}">${p0?p0+' срочно · ':''}${L.length} ${plural(L.length,'задача','задачи','задач')}</span></div><ul>${L.slice(0,2).map(x=>`<li>${esc(x.title)}</li>`).join('')}</ul></div>`;}).join('')}</div><button class="sv-more" data-goto="tasks" style="margin-top:8px">Все задачи по ролям →</button>`;}
 
-function renderAll(){renderTopbar();vSimple();vToday();vTasks();vDaily();vFunnel();vAds();vCreatives();vSupport();vLevers();vHyp();vJournal();vKnowledge();vMarket();vB2b();vLink();vSources();
- const w=waiting().length;$('nWait').hidden=!w;$('nWait').textContent=w;const p0=S.tasks.filter(x=>x.priority==='P0'&&x.status!=='done').length;$('nP0').hidden=!p0;$('nP0').textContent=p0;$('stamp').textContent=(S.today?.updated?('обновлено '+S.today.updated):'')+' · v1.1';}
+/* ---------- v2.0: главная и доска ---------- */
+function homeAgent(){const t=S.today||{};const w=waiting();
+ return `<div class="tcols">
+  <article class="card tcol c2"><div class="eyebrow">${w.length} ${plural(w.length,'ждёт','ждут','ждут')} решения</div><h2 style="margin:0">Ждёт тебя</h2><div class="list">${w.slice(0,3).map(x=>{const f=forecast(x);return `<div class="row" style="flex-direction:column;gap:6px"><div class="meta">${pillS(x.status)}${x.type?`<span class="pill">${esc(TYPES[x.type]||x.type)}</span>`:''}</div><b>${esc(x.title)}</b>${f?`<div style="font-size:13px;color:var(--good)">${esc(f.short)}</div>`:''}<button class="sv-more" data-open="${esc(x.id)}">Подробнее →</button>${decideBtns(x,true)}</div>`;}).join('')||'<div class="empty">Решений не ждёт ничего</div>'}${w.length>3?`<a href="#board">Ещё ${w.length-3} на доске →</a>`:''}</div></article>
+  <article class="card tcol c1"><div class="eyebrow">Тревоги</div><h2 style="margin:0">Что случилось</h2><div class="list">${(t.alerts||[]).map(a=>`<div class="row"><span class="dot bad"></span><div><b>${esc(a.title)}</b><div style="font-size:13px">${esc(a.text)}</div></div></div>`).join('')||'<div class="empty">Ничего тревожного</div>'}</div></article>
+  <article class="card tcol c3"><div class="eyebrow">Предложения агента</div><h2 style="margin:0">Что сделать</h2><div class="list">${(t.actions||[]).map((a,i)=>`<div class="row"><span class="num-badge">${i+1}</span><div><b>${esc(a.title)}</b><div style="font-size:13px">${esc(a.why)}</div>${a.owner?`<div class="ice" style="margin-top:4px">Кто: ${esc(a.owner)}</div>`:''}</div></div>`).join('')||'<div class="empty">Пока нет</div>'}</div></article>
+ </div>`;}
+function homeRest(){const t=S.today;if(!t)return'';const k=t.kpis||{};
+ return `<h2>Отчёт агента${t.period?' · '+esc(t.period):''}</h2>${t.verdict?`<p class="lede">${esc(t.verdict)}</p>`:''}
+ ${(k.list||[]).length?`<div class="kpis">${k.list.map(x=>`<div class="kpi ${x.tone||''}"><span class="l">${esc(x.label)}</span><span class="v">${esc(x.value)}</span>${x.prev!=null?delta(x.raw,x.prev):''}${x.note?`<span class="d" style="color:var(--muted)">${esc(x.note)}</span>`:''}</div>`).join('')}</div>`:''}
+ ${treeExplainHTML()}
+ ${t.disagree?`<h2>Где я не согласен с текущей стратегией</h2><div class="note agent">${esc(t.disagree)}</div>`:''}`;}
+const LANES=[['wait','Ждут решения',x=>['proposed','discuss'].includes(x.status),'Одобри, отклони или поспорь — агент учтёт к следующей ночи.'],
+ ['live','В работе',x=>['approved','running','run','dev'].includes(x.status),'Одобренные и запущенные. Внутри — задачи команды и порог успеха.'],
+ ['done','Итоги',x=>['won','lost','rejected','paused','done'].includes(x.status),'Что проверили и что поняли.'],
+ ['backlog','Идеи на потом',null,'Сильнейшие сверху. Нажми, чтобы открыть и решить, брать ли в работу.']];
+function laneOf(x){for(const [k,,fn] of LANES)if(fn&&fn(x))return k;return'backlog';}
+function vBoard(){const el=$('v-board');if(!el)return;
+ const opened=[...el.querySelectorAll('details.bcard[open]')].map(d=>d.id);
+ const tasksOf=id=>S.tasks.filter(t=>t.hypothesis_id===id);
+ const card=x=>{const T=tasksOf(x.id),dn=T.filter(t=>t.status==='done').length,f=forecast(x);
+  return `<details class="bcard" id="bd-${esc(x.id)}"><summary><span class="meta">${pillS(x.status)}${x.type?`<span class="pill">${esc(TYPES[x.type]||x.type)}</span>`:''}<span class="ice">ICE ${ice(x)}</span></span><b>${esc(x.title)}</b>${f?`<span class="fc">${esc(f.short)}</span>`:''}${T.length?`<span class="bprog"><i style="width:${Math.round(dn/T.length*100)}%"></i></span><span class="ice">задачи: готово ${dn} из ${T.length}</span>`:''}<span class="open">Открыть</span><span class="close">Свернуть ↑</span></summary>
+  <div class="bbody">${hypCard(x)}${T.length?`<div class="eyebrow" style="margin:12px 0 6px">Задачи по этой гипотезе</div><div class="btasks">${[...T].sort((a,b)=>prioRank(a)-prioRank(b)).map(taskCard).join('')}</div>`:''}</div></details>`;};
+ const solo=S.tasks.filter(t=>openT(t)&&!(t.hypothesis_id&&S.hyps.some(h=>h.id===t.hypothesis_id))).sort((a,b)=>prioRank(a)-prioRank(b));
+ const lane=([k,l,,sub])=>{const L=S.hyps.filter(x=>laneOf(x)===k).sort((a,b)=>ice(b)-ice(a));
+  return `<section class="lane ${k}" id="lane-${k}"><div class="lh"><h2>${l}</h2><span class="cnt">${L.length}</span><span class="ice">${sub}</span></div>${L.length?`<div class="bgrid">${L.map(card).join('')}</div>`:'<div class="empty">Пусто</div>'}</section>`;};
+ el.innerHTML=`<div class="eyebrow">Гипотезы, их задачи и итоги — в одном месте</div><h1>Доска работ</h1><p class="lede">Каждая карточка — гипотеза: статус, сила (ICE), прогноз и сколько задач по ней готово. Нажми — откроется всё: что сделать, порог успеха, бюджет, ТЗ, решения и задачи команды.</p>
+ <div class="bsum">${LANES.map(([k,l])=>`<button class="bs ${k}" data-lane="${k}"><b>${S.hyps.filter(x=>laneOf(x)===k).length}</b><span>${l}</span></button>`).join('')}<button class="bs solo" data-lane="solo"><b>${solo.length}</b><span>Задач без гипотезы</span></button></div>
+ ${LANES.slice(0,3).map(lane).join('')}
+ <section class="lane solo" id="lane-solo"><div class="lh"><h2>Задачи без гипотезы</h2><span class="cnt">${solo.length}</span><span class="ice">Открытые задачи, не привязанные к гипотезе. Все задачи по ролям, с фильтрами и добавлением, — во вкладке «Задачи по ролям».</span></div>${solo.length?`<div class="bgrid tasks">${solo.map(taskCard).join('')}</div>`:'<div class="empty">Нет</div>'}</section>
+ ${lane(LANES[3])}`;
+ opened.forEach(id=>{const d=document.getElementById(id);if(d)d.open=true;});}
+document.addEventListener('click',e=>{const a=e.target.closest('[data-lane]');if(a){$('lane-'+a.dataset.lane)?.scrollIntoView({behavior:'smooth',block:'start'});}});
+function foldJournal(){const tl=document.querySelector('#v-journal .tl2');if(!tl)return;const it=[...tl.children];if(it.length<=10)return;
+ const d=document.createElement('details');d.className='jmore';d.innerHTML=`<summary>Ещё ${it.length-10} ${plural(it.length-10,'запись','записи','записей')} раньше</summary>`;
+ const box=document.createElement('div');box.className='tl2';it.slice(10).forEach(n=>box.appendChild(n));d.appendChild(box);tl.after(d);}
+
+function renderAll(){renderTopbar();vSimple();vTasks();vDaily();vFunnel();vAds();vCreatives();vSupport();vLevers();vBoard();vJournal();foldJournal();vKnowledge();vMarket();vB2b();vLink();vSources();
+ const w=waiting().length;$('nWait').hidden=!w;$('nWait').textContent=w;const p0=S.tasks.filter(x=>x.priority==='P0'&&x.status!=='done').length;$('nP0').hidden=!p0;$('nP0').textContent=p0;$('stamp').textContent=(S.today?.updated?('обновлено '+S.today.updated):'')+' · v2.0';}
 route();renderAll();
 addEventListener('hashchange',()=>renderAll());
 
