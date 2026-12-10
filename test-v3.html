@@ -652,6 +652,7 @@ body>details.ac,section>details.ac{background:var(--surface);border:1px solid va
 .gv{text-align:right;display:flex;flex-direction:column}.gv b{font-size:28px;line-height:1.1}.gv span{font-size:12px;color:var(--muted)}.gv em{font-style:normal;font-size:13px;font-weight:700;margin-top:2px}
 .gr.bad .gv b,.gr.bad .gv em{color:var(--bad)}.gr.ok .gv b,.gr.ok .gv em{color:var(--good)}
 @media (max-width:560px){.read .rd{grid-template-columns:repeat(2,minmax(0,1fr))}.gr{grid-template-columns:30px minmax(0,1fr);gap:10px}.gv{grid-column:2;text-align:left;flex-direction:row;flex-wrap:wrap;gap:4px 10px;align-items:baseline}}
+.dg .vl{font-size:12px}.dg .tt{font-size:16px;font-weight:800;fill:var(--fg)}.dg .rl{font-size:13px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 </head>
@@ -1124,26 +1125,26 @@ function vDaily(){const el=$('v-daily');const k=periodKeys();if(!k.length){el.in
  const fig=$('dchart');const draw=()=>drawDaily(fig,k);if(window._dro)window._dro.disconnect();window._dro=new ResizeObserver(draw);window._dro.observe(fig);
  const last=[...k].reverse().find(d=>dval(d,'spend')>0||dval(d,'regs')>0)||k[k.length-1];dayRead(last);}
 function drawDaily(fig,k){const J=journalByDay();const W=fig.clientWidth;if(!W)return;
- const mob=W<560,LW=mob?0:150,n=k.length,iw=W-LW,bw=iw/n,RH=mob?46:54,TOP=mob?0:0,HD=mob?16:0;
+ const mob=W<560,LW=mob?0:150,RW=mob?0:64,n=k.length,iw=W-LW-RW,bw=iw/n,RH=mob?56:74,HD=mob?18:0;
  const rows=DROWS.map(([key,l,u,c])=>{const v=k.map(d=>dval(d,key));return {key,l,u,c,v,mx:Math.max(key==='spend'?1:3,...v)};});
  const EVH=22,AX=20,H=rows.length*(RH+HD)+EVH+AX;
  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Реклама и приложение по дням">`;
- k.forEach((d,i)=>{if(dval(d,'spend')>0)s+=`<rect x="${LW+i*bw}" y="0" width="${bw}" height="${H-AX}" class="adbg"/>`;});
+ k.forEach((d,i)=>{if(dval(d,'spend')>0)s+=`<rect x="${LW+i*bw+1}" y="0" width="${bw-2}" height="${H-AX}" rx="6" class="adbg"/>`;});
  rows.forEach((r,ri)=>{const y0=ri*(RH+HD)+HD,base=y0+RH-4,top=y0+14;
   if(mob)s+=`<text x="0" y="${y0-3}" class="rl">${r.l}</text>`;else s+=`<text x="0" y="${y0+RH/2+4}" class="rl">${r.l}</text>`;
-  s+=`<line x1="${LW}" x2="${W}" y1="${base}" y2="${base}" class="gl"/>`;
-  r.v.forEach((v,i)=>{if(!v)return;const x=LW+i*bw,w=Math.max(3,Math.min(26,bw*0.6)),h=Math.max(2,(base-top)*v/r.mx);
+  s+=`<line x1="${LW}" x2="${W-RW}" y1="${base}" y2="${base}" class="gl"/>`;const tot=r.v.reduce((p,q)=>p+q,0);if(!mob)s+=`<text x="${W}" y="${y0+RH/2+6}" class="tt" text-anchor="end">${r.u}${r.u?Math.round(tot):tot}</text>`;else s+=`<text x="${W}" y="${y0-3}" class="rl" text-anchor="end">всего ${r.u}${r.u?Math.round(tot):tot}</text>`;
+  r.v.forEach((v,i)=>{if(!v)return;const x=LW+i*bw,w=Math.max(4,Math.min(36,bw*0.7)),h=Math.max(6,(base-top)*v/r.mx);
    s+=`<rect x="${x+(bw-w)/2}" y="${base-h}" width="${w}" height="${h}" rx="2" class="b ${r.c}"/>`;
    if(bw>=(r.u?30:16))s+=`<text x="${x+bw/2}" y="${base-h-3}" class="vl" text-anchor="middle">${r.u}${r.u?Math.round(v):v}</text>`;});});
  const ey=rows.length*(RH+HD)+4;if(!mob)s+=`<text x="0" y="${ey+13}" class="rl">Что меняли</text>`;
  k.forEach((d,i)=>{const nj=(J[d]||[]).length;if(nj)s+=`<circle cx="${LW+i*bw+bw/2}" cy="${ey+9}" r="${mob?5:7}" class="evc"/>${bw>=16?`<text x="${LW+i*bw+bw/2}" y="${ey+13}" class="evt" text-anchor="middle">${nj}</text>`:''}`;});
- const step=Math.ceil(n/(mob?5:14));k.forEach((d,i)=>{if(i%step===0||i===n-1)s+=`<text x="${LW+i*bw+bw/2}" y="${H-5}" class="ax" text-anchor="middle">${shortD(d)}</text>`;});
+ if(!mob)s+=`<text x="${W}" y="${H-5}" class="ax" text-anchor="end">за период</text>`;const step=Math.ceil(n/(mob?5:14));k.forEach((d,i)=>{if(i%step===0||i===n-1)s+=`<text x="${LW+i*bw+bw/2}" y="${H-5}" class="ax" text-anchor="middle">${shortD(d)}</text>`;});
  k.forEach((d,i)=>{s+=`<rect x="${LW+i*bw}" y="0" width="${bw}" height="${H}" class="hit${chartDay===d?' on':''}" data-cd="${d}"/>`;});
  fig.innerHTML=s+'</svg>';}
 function dayRead(d){const D=allDays(),r=D[d];if(!r||!$('dread'))return;chartDay=d;document.querySelectorAll('#dchart .hit').forEach(h=>h.classList.toggle('on',h.dataset.cd===d));
  const a=r.app||{},m=r.meta||{};const J=journalByDay()[d]||[];
  const c=(l,v,x)=>`<div><span>${l}</span><b>${v}</b>${x?`<em>${x}</em>`:''}</div>`;
- $('dread').innerHTML=`<div class="rd-h">${esc(fmtDate(d+'T12:00').replace(/,.*$/,''))} · ${m.spend>0?'<span class="pill">реклама шла</span>':'<span class="pill">без рекламы</span>'}</div>
+ $('dread').innerHTML=`<div class="rd-h">${esc(fmtDate(d+'T12:00').replace(/,.*$/,'').replace(/\.$/,''))} · ${m.spend>0?'<span class="pill">реклама шла</span>':'<span class="pill">без рекламы</span>'}</div>
  <div class="rd">${c('Потратили',usd(m.spend||0),m.spend?`${fmt(m.clicks||0)} кликов · ${fmt(m.inst||0)} установок`:'')}${c('Пришли',fmt(a.regs||0),m.spend&&a.regs?`по ${usd(m.spend/a.regs)}`:'')}${c('Нажали «Купить»',fmt(a.buy||0),a.regs?pct(a.buy||0,a.regs)+' от пришедших':'')}${c('Начали оплату',fmt(a.pay_start||0))}${c('Оплатили',fmt(a.paid||0),a.paid&&a.rev?sum(a.rev):'')}</div>
  ${J.length?`<div class="evs"><b>Что меняли:</b><br>${J.map(j=>`<span class="pill ${(JT[j.type]||[])[1]||''}">${(JT[j.type]||[j.type])[0]}</span> ${esc(j.title||j.text)}`).join('<br>')}</div>`:''}`;}
 document.addEventListener('mousemove',e=>{const h=e.target.closest&&e.target.closest('[data-cd]');if(h&&h.dataset.cd!==chartDay)dayRead(h.dataset.cd);});
